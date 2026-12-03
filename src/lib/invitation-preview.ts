@@ -486,29 +486,44 @@ ${allJs}
 </html>`
 }
 
-// Opens the invitation in a new tab via the /preview route. Defaults to the saved
-// invitation; the editor passes its live state to preview unsaved edits instead.
-export function openInvitationPreview(
-  // Only the template body and (optionally) filled-in values are ever read, so a catalog
-  // template with no saved invitation behind it can preview itself too — it just falls
-  // back to the schema placeholders, which is exactly what a demo should show.
-  detail: Pick<UserInvitationDetail, "template"> & { fieldValues?: Record<string, string> },
+type PreviewDetail = Pick<UserInvitationDetail, "template"> & { fieldValues?: Record<string, string> }
+type PreviewOptions = {
+  userData?: Record<string, string>
+  theme?: ThemeDefaults
+  sectionOrder?: string[]
+  activePage?: string
+  musicUrl?: string
+}
+
+// Builds everything the preview page needs to render an invitation. Only the template body
+// and (optionally) filled-in values are ever read, so a catalog template with no saved
+// invitation behind it can preview itself too — it just falls back to the schema
+// placeholders, which is exactly what a demo should show.
+export function buildPreviewSnapshot(
+  detail: PreviewDetail,
   locale: string,
-  opts?: { userData?: Record<string, string>; theme?: ThemeDefaults; sectionOrder?: string[]; activePage?: string; musicUrl?: string },
-): void {
+  opts?: PreviewOptions,
+): PreviewSnapshot {
   const userData = opts?.userData ?? detail.fieldValues ?? {}
   const theme = opts?.theme ?? detail.template.theme_defaults
   const sectionOrder =
     opts?.sectionOrder ??
     (detail.template.pages.find((p) => p.id === "main")?.sections ?? []).map((s) => s.id)
 
-  const snapshot: PreviewSnapshot = {
+  return {
     html: buildInvitationHtml(detail, userData, theme, sectionOrder, locale, opts?.musicUrl),
     userData,
     theme,
     activePage: opts?.activePage ?? "main",
   }
+}
 
+// Opens the invitation in a new tab via the /preview route. Defaults to the saved
+// invitation; the editor passes its live state to preview unsaved edits instead.
+// (The catalog "Demo" does NOT use this — it navigates to /preview/[templateId] in the
+// same tab so the browser's Back button works; see PreviewByTemplatePage.)
+export function openInvitationPreview(detail: PreviewDetail, locale: string, opts?: PreviewOptions): void {
+  const snapshot = buildPreviewSnapshot(detail, locale, opts)
   sessionStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(snapshot))
   window.open(`/${locale}/preview`, "_blank")
 }

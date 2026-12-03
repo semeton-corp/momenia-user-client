@@ -5,11 +5,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import Image from "next/image"
 import { Heart, Smartphone, Monitor, Eye, X, ArrowLeft, Clock } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
-import { useTranslations, useLocale } from "next-intl"
+import { useTranslations } from "next-intl"
 import ReactMarkdown, { type Components } from "react-markdown"
 import { useRouter } from "@/i18n/navigation"
 
 import { Button } from "@/components/ui/button"
+import { MarqueeText } from "@/components/ui/marquee-text"
 import { RadioDot } from "@/components/ui/radio-dot"
 import { FreeTemplateBadge } from "@/components/dashboard/FreeTemplateBadge"
 import { cn } from "@/lib/utils"
@@ -19,7 +20,6 @@ import DesktopFrame from "@/assets/dashboard/laptop.png"
 import { useInvitationDurations } from "@/hooks/useInvitationDurations"
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser"
 import { useAuthGate } from "@/components/dashboard/DashboardAuthGate"
-import { openInvitationPreview } from "@/lib/invitation-preview"
 import type { InvitationTemplate } from "@/lib/api/invitation-template/invitation-template.types"
 import { rememberTemplateMetadataSource } from "@/lib/template-metadata-cache"
 
@@ -65,7 +65,6 @@ export function TemplateDetailModal({ template, isFavourite, onFavouriteToggle, 
   const { isLoggedIn, isLoading: isUserLoading } = useCurrentUser()
   const { requestAccess } = useAuthGate()
   const t = useTranslations("dashboard.modal")
-  const locale = useLocale()
   const router = useRouter()
   const scale = useZoomScale()
   const [isDesktop, setIsDesktop] = React.useState(false)
@@ -105,12 +104,13 @@ export function TemplateDetailModal({ template, isFavourite, onFavouriteToggle, 
     setStep("addons")
   }
 
-  // Demo opens the same /preview route the editor uses, rather than a bespoke viewer —
-  // one renderer means the catalog demo can't drift from what the couple actually gets.
-  // No fieldValues are passed, so every slot falls back to its schema placeholder.
+  // Demo goes to /preview/[templateId] in the SAME tab (not a new one), so the browser's
+  // Back button returns here — on a phone a new tab leaves no history to go back through.
+  // The page renders with the same renderer the editor uses, so the demo can't drift from
+  // what the couple actually gets; with no fieldValues every slot shows its placeholder.
   const handleOpenDemo = () => {
-    if (!template?.template) return
-    openInvitationPreview({ template: template.template }, locale, { activePage: "cover" })
+    if (!template) return
+    router.push(`/preview/${template.id}`)
   }
 
   const handleContinueToPayment = () => {
@@ -266,7 +266,6 @@ export function TemplateDetailModal({ template, isFavourite, onFavouriteToggle, 
                 <button
                   type="button"
                   onClick={handleOpenDemo}
-                  disabled={!template.template}
                   className="w-full cursor-pointer shrink-0 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
                   style={{
                     marginTop: "19px",
@@ -483,8 +482,9 @@ export function TemplateDetailModal({ template, isFavourite, onFavouriteToggle, 
                     </motion.div>
                   </AnimatePresence>
                 </motion.button>
-                <h2 className="flex-1 truncate px-3 text-center text-xl font-bold text-foreground">
-                  {template.title}
+                {/* Long titles are cut with "..." on a phone; tapping the title runs it as a marquee. */}
+                <h2 className="min-w-0 flex-1 px-3 text-center text-xl font-bold text-foreground">
+                  <MarqueeText text={template.title} />
                 </h2>
                 <DialogPrimitive.Close asChild>
                   <button
@@ -567,7 +567,6 @@ export function TemplateDetailModal({ template, isFavourite, onFavouriteToggle, 
                   <button
                     type="button"
                     onClick={handleOpenDemo}
-                    disabled={!template.template}
                     className="flex h-10 cursor-pointer items-center justify-center gap-2 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
                     style={{ borderRadius: "10px", backgroundColor: "#ffffff", border: "1px solid #e5e5e5", padding: "0 18px" }}
                   >

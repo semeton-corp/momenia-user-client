@@ -4,11 +4,10 @@ import * as React from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import Image from "next/image"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useRouter } from "@/i18n/navigation"
 import MobileDarkCatalogSVG from "@/assets/llandingpage/Mobile-dark-catalog.svg"
 import { LandingPageCatalog } from "@/lib/api/landing-page/landing-page.types"
-import { openInvitationPreview } from "@/lib/invitation-preview"
 import { useInvitationTemplateDetail } from "@/hooks/useInvitationTemplates"
 
 type TemplateBadge = "new" | "choice"
@@ -98,11 +97,10 @@ export function CatalogSection({ catalogs: apiCatalogs }: CatalogSectionProps) {
   const t = useTranslations("landing.catalog")
   const tCommon = useTranslations("common")
   const router = useRouter()
-  const locale = useLocale()
   // Prefetch detail template yang lagi aktif di carousel — begitu "View Template"
   // diklik, tinggal buka preview-nya tanpa nunggu request lagi (React Query cache-in
   // per templateId, jadi balik ke kartu yang sama tidak fetch ulang).
-  const { data: activeTemplateDetail } = useInvitationTemplateDetail(activeTemplate?.templateId || null)
+  useInvitationTemplateDetail(activeTemplate?.templateId || null)
 
   // Detect browser zoom via devicePixelRatio
   React.useEffect(() => {
@@ -147,9 +145,10 @@ export function CatalogSection({ catalogs: apiCatalogs }: CatalogSectionProps) {
 
   if (displayTemplates.length === 0) return null
 
+  // Same tab, by template id: Back returns to the landing page (see /preview/[templateId]).
   const handleViewTemplate = () => {
-    if (!activeTemplateDetail?.template) return
-    openInvitationPreview({ template: activeTemplateDetail.template }, locale, { activePage: "cover" })
+    if (!activeTemplate?.templateId) return
+    router.push(`/preview/${activeTemplate.templateId}`)
   }
 
   const handleNext = () => {
@@ -339,7 +338,7 @@ export function CatalogSection({ catalogs: apiCatalogs }: CatalogSectionProps) {
                       <button
                         type="button"
                         onClick={handleViewTemplate}
-                        disabled={!activeTemplateDetail?.template}
+                        disabled={!activeTemplate?.templateId}
                         className="pointer-events-auto cursor-pointer w-full rounded-[8px] border border-primary py-1.5 text-[10px] font-medium text-zinc-900 outline-none transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50 md:rounded-[10px] md:py-2 md:text-xs"
                       >
                         {t("viewTemplate")}

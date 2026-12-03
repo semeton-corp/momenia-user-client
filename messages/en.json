@@ -283,6 +283,12 @@
       "Wedding Time": "Wedding Time"
     }
   },
+  "preview": {
+    "loading": "Loading preview...",
+    "notFound": "This template could not be found.",
+    "back": "Back",
+    "frameTitle": "Invitation Preview"
+  },
   "customTemplate": {
     "title": "Can't find your template?",
     "titleHighlight": "We'll make it.",
