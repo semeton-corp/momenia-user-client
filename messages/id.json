@@ -283,6 +283,12 @@
       "Wedding Time": "Waktu Pernikahan"
     }
   },
+  "preview": {
+    "loading": "Memuat pratinjau...",
+    "notFound": "Template tidak ditemukan.",
+    "back": "Kembali",
+    "frameTitle": "Pratinjau Undangan"
+  },
   "customTemplate": {
     "title": "Template yang kamu cari tidak ada?",
     "titleHighlight": "Kami buatkan.",

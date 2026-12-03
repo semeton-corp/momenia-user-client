@@ -44,6 +44,19 @@
   }
 }
 
+/* Teks panjang yang berjalan (MarqueeText): geser ke ujung, berhenti sebentar, lalu balik
+   lagi (animation-direction: alternate). Jarak geser diisi lewat --marquee-distance. */
+@keyframes marquee-run {
+  0%,
+  15% {
+    transform: translateX(0);
+  }
+  85%,
+  100% {
+    transform: translateX(var(--marquee-distance, 0px));
+  }
+}
+
 @theme {
   /* core */
   --color-background: var(--background);
