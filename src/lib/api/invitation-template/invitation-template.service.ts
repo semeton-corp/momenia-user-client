@@ -45,12 +45,12 @@ export async function getInvitationTemplateById(id: string): Promise<TemplateDet
 
 export async function getInvitationTemplateTags(keyword?: string): Promise<InvitationTemplateTag[]> {
   const qs = buildQuery({ keyword, type: "own" })
-  return http(`${BASE_FAV}/tags${qs}`, { headers: authHeader() })
+  return (await http<{ data: InvitationTemplateTag[] }>(`${BASE_FAV}/tags${qs}`, { headers: authHeader() })).data
 }
 
 export async function getInvitationTemplateCategories(keyword?: string): Promise<InvitationTemplateCategory[]> {
   const qs = buildQuery({ keyword, type: "own" })
-  return http(`${BASE_FAV}/categories${qs}`, { headers: authHeader() })
+  return (await http<{ data: InvitationTemplateCategory[] }>(`${BASE_FAV}/categories${qs}`, { headers: authHeader() })).data
 }
 
 export async function addFavouriteTemplate(id: string): Promise<void> {
@@ -78,5 +78,5 @@ export async function getFavouriteTemplates(params: GetFavouritesParams = {}): P
 // Tags khusus dari template yang di-favorit user (dipakai untuk chip filter di
 // halaman favorit). Beda dari getInvitationTemplateTags yang untuk katalog umum.
 export async function getFavouriteTemplateTags(): Promise<InvitationTemplateTag[]> {
-  return http(`${BASE_FAV}/favourites/tags`, { headers: authHeader() })
+  return (await http<{ data: InvitationTemplateTag[] }>(`${BASE_FAV}/favourites/tags`, { headers: authHeader() })).data
 }

@@ -7,7 +7,7 @@ import type {
 } from "./guest-invitation-category.types"
 
 export async function getGuestInvitationCategories(userInvitationId: string): Promise<GuestInvitationCategory[]> {
-  return http(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-categories`, { headers: authHeader() })
+  return (await http<{ data: GuestInvitationCategory[] }>(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-categories`, { headers: authHeader() })).data
 }
 
 export async function createGuestInvitationCategory(
