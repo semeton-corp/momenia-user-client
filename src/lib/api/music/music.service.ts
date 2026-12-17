@@ -6,7 +6,7 @@ import type { Music } from "./music.types"
 // with only the api-key) — usable from the authenticated editor, but never from the
 // public guest-facing invitation page.
 export async function getMusics(): Promise<Music[]> {
-  return http("/api/v1/musics", { headers: authHeader() })
+  return (await http<{ data: Music[] }>("/api/v1/musics", { headers: authHeader() })).data
 }
 
 export async function getMusicById(id: string): Promise<Music> {

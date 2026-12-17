@@ -24,9 +24,9 @@ export async function getGuestInvitationMessages(
   params: GetGuestInvitationMessagesParams = {},
 ): Promise<GuestInvitationMessage[]> {
   const qs = buildQuery({ keyword: params.keyword, isMessageHidden: params.isMessageHidden })
-  return http(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-messages${qs}`, {
+  return (await http<{ data: GuestInvitationMessage[] }>(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-messages${qs}`, {
     headers: authHeader(),
-  })
+  })).data
 }
 
 // Guest-facing counterpart for the public invitation page. Separate endpoint rather than
@@ -35,7 +35,7 @@ export async function getGuestInvitationMessages(
 export async function getPublicGuestInvitationMessages(
   userInvitationId: string,
 ): Promise<PublicGuestInvitationMessage[]> {
-  return http(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-message-invitations`)
+  return (await http<{ data: PublicGuestInvitationMessage[] }>(`/api/v1/user-invitations/${userInvitationId}/guest-invitation-message-invitations`)).data
 }
 
 // Dipakai tamu (belum login) buat kirim ucapan lewat halaman undangan publik —

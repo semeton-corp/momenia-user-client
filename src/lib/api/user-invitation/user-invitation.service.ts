@@ -13,7 +13,7 @@ export const getUserInvitations = async (params?: GetUserInvitationsParams): Pro
     }
     if (params?.keyword) q.set("keyword", params.keyword)
     const qs = q.toString()
-    return http(`/api/v1/user-invitations${qs ? `?${qs}` : ""}`, { headers: authHeader() })
+    return (await http<{ data: UserInvitation[] }>(`/api/v1/user-invitations${qs ? `?${qs}` : ""}`, { headers: authHeader() })).data
 }
 
 export const getUserInvitationDetail = async (id: string): Promise<UserInvitationDetail> => {
